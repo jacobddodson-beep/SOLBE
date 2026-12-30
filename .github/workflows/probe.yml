@@ -1,0 +1,12 @@
+name: Runner Probe
+on:
+  workflow_dispatch:
+jobs:
+  probe-ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ubuntu ok"
+  probe-macos:
+    runs-on: macos-latest
+    steps:
+      - run: sw_vers && xcodebuild -version && ls -d /Applications/Xcode*.app
