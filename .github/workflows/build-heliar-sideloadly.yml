@@ -1,0 +1,74 @@
+name: Build SOLBE (Heliar 8x10) IPA & Apple Archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      heliar_zip_tag:
+        description: Release tag hosting voigtlander_heliar_300_f45_8x10.lenspack.zip
+        required: false
+        default: heliar-raw-v1
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-solbe-heliar:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Xcode and Metal Toolchain
+        run: |
+          xcodebuild -version
+          if ! xcrun -sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun -sdk iphoneos metal --version
+          fi
+
+      - name: Build ad-hoc Sideloadly IPA
+        run: |
+          bash ios/Scripts/build_ipa.sh
+          dir=$(mktemp -d)
+          unzip -q ios/build/SOLBE.ipa -d "$dir"
+          app="$dir/Payload/SOLBE.app"
+          info="$app/Info.plist"
+          plutil -extract CFBundleDisplayName raw "$info"
+          plutil -extract MinimumOSVersion raw "$info"
+          lipo -archs "$app/SOLBE"
+          codesign --verify --deep "$app"
+          codesign -d --entitlements - --xml "$app" > "$dir/entitlements.plist"
+          /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.kernel.increased-memory-limit' \
+            "$dir/entitlements.plist" | grep -Fx true
+          cp ios/build/SOLBE.ipa SOLBE-Heliar8x10.ipa
+          shasum -a 256 SOLBE-Heliar8x10.ipa
+
+      - name: Package lenspacks_heliar_8x10.aar (Apple Archive)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.heliar_zip_tag || 'heliar-raw-v1' }}
+        run: |
+          mkdir -p work/lenspacks_heliar_8x10 work/archives
+          gh release download "$TAG" --pattern "voigtlander_heliar_300_f45_8x10.lenspack.zip" --dir work
+          ditto -x -k work/voigtlander_heliar_300_f45_8x10.lenspack.zip work/lenspacks_heliar_8x10
+          ls -la work/lenspacks_heliar_8x10/voigtlander_heliar_300_f45_8x10.lenspack
+          bash ios/Scripts/make_model_archive.sh work/lenspacks_heliar_8x10 work/archives
+          cp work/archives/lenspacks_heliar_8x10.aar ./lenspacks_heliar_8x10.aar
+          shasum -a 256 lenspacks_heliar_8x10.aar
+
+      - name: Upload Sideloadly IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOLBE-Heliar8x10-IPA
+          path: SOLBE-Heliar8x10.ipa
+          retention-days: 14
+
+      - name: Upload Heliar 8x10 Apple Archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: lenspacks_heliar_8x10-AAR
+          path: lenspacks_heliar_8x10.aar
+          retention-days: 14

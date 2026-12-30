@@ -12,6 +12,10 @@ struct LensCatalogEntry: Identifiable, Equatable, Sendable {
     let focalLength35mmEquiv: Int
     let maxFNumber: Double
     let tag: String
+    /// Optional explicit full-frame equivalent click-stops matching baked `.lenspack` slices.
+    let bakedFStops: [Double]?
+    /// Optional caption shown beneath the aperture strip.
+    let apertureFootnote: String?
 
     init(
         id: String,
@@ -22,7 +26,9 @@ struct LensCatalogEntry: Identifiable, Equatable, Sendable {
         focalLengthMM: Int,
         focalLength35mmEquiv: Int? = nil,
         maxFNumber: Double,
-        tag: String
+        tag: String,
+        bakedFStops: [Double]? = nil,
+        apertureFootnote: String? = nil
     ) {
         self.id = id
         self.shortName = shortName
@@ -33,9 +39,24 @@ struct LensCatalogEntry: Identifiable, Equatable, Sendable {
         self.focalLength35mmEquiv = focalLength35mmEquiv ?? focalLengthMM
         self.maxFNumber = maxFNumber
         self.tag = tag
+        self.bakedFStops = bakedFStops
+        self.apertureFootnote = apertureFootnote
     }
 
     static let bundledCatalog: [LensCatalogEntry] = [
+        LensCatalogEntry(
+            id: "voigtlander_heliar_300_f45_8x10",
+            shortName: "Heliar 300",
+            brand: "VOIGTLÄNDER",
+            cardTitle: "Heliar 300mm 8×10",
+            fullName: "Voigtländer Heliar 300mm f/4.5 (8×10)",
+            focalLengthMM: 300,
+            focalLength35mmEquiv: 42,
+            maxFNumber: 0.636,
+            tag: "42mm f0.64",
+            bakedFStops: [0.636, 0.792, 1.131, 1.555, 2.262, 3.110],
+            apertureFootnote: "8×10 Heliar: f/4.5 · 5.6 · 8 · 11 · 16 · 22 (FF equiv.)"
+        ),
         LensCatalogEntry(
             id: "hasselblad_hc_50_f35_ii",
             shortName: "HC 50",

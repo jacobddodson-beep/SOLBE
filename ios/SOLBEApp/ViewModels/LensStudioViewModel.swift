@@ -304,6 +304,12 @@ final class LensStudioViewModel {
     }
 
     private static func clampedFNumber(_ fNumber: Double, for entry: LensCatalogEntry) -> Double {
+        if let stops = entry.bakedFStops, !stops.isEmpty {
+            if fNumber < stops[0] || abs(fNumber - stops[0]) < 0.04 {
+                return stops[0]
+            }
+            return stops.min { abs($0 - fNumber) < abs($1 - fNumber) } ?? stops[0]
+        }
         if fNumber < entry.maxFNumber || abs(fNumber - entry.maxFNumber) < 0.04 {
             return entry.maxFNumber
         }

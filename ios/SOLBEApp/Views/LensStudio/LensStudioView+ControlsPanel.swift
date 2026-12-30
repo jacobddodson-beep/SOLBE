@@ -357,7 +357,7 @@ extension LensStudioView {
         if studioVM.needsLensData || missingSome || studioVM.isImportingDepthModel {
             HStack(spacing: 8) {
                 if studioVM.needsLensData {
-                    Text("No lens data. Import lenspacks_hc3.aar from Files.")
+                    Text("No lens data. Import lenspacks_*.aar from Files.")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(DarkroomTheme.textMuted)
                         .lineLimit(2)
@@ -429,8 +429,9 @@ extension LensStudioView {
     // MARK: - Aperture & Focus
 
     private var apertureSection: some View {
-        let minF = studioVM.draft.selectedEntry?.maxFNumber ?? 1.738
-        let stops = quickFStops(for: minF)
+        let entry = studioVM.draft.selectedEntry
+        let minF = entry?.maxFNumber ?? 1.738
+        let stops = entry?.bakedFStops ?? quickFStops(for: minF)
 
         return DarkroomSection(title: "Aperture") {
             VStack(alignment: .leading, spacing: 6) {
@@ -460,7 +461,7 @@ extension LensStudioView {
                         .buttonStyle(.plain)
                     }
                 }
-                Text("Full-frame equivalent")
+                Text(entry?.apertureFootnote ?? String(localized: "Full-frame equivalent"))
                     .font(DarkroomFont.note)
                     .foregroundStyle(DarkroomTheme.textMuted)
             }
