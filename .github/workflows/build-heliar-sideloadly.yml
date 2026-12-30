@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-solbe-heliar:
-    runs-on: macos-15-intel
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
